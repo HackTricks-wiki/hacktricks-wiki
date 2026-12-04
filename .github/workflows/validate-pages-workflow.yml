@@ -1,0 +1,29 @@
+name: Static Pages workflow validation
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/static.yml'
+      - '.github/workflows/validate-pages-workflow.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Validate static Pages workflow
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.25'
+          cache: false
+      - name: Validate the proposed workflow definitions
+        run: |
+          GOBIN="$RUNNER_TEMP/bin" go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          "$RUNNER_TEMP/bin/actionlint" -shellcheck= -pyflakes= \
+            .github/workflows/static.yml .github/workflows/validate-pages-workflow.yml
